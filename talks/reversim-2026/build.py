@@ -31,9 +31,17 @@ def main() -> None:
         page.write_text(built)
         raw = Path(tmp) / "raw.pdf"
         subprocess.run(
-            [CHROME, "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
-             "--virtual-time-budget=3000", f"--print-to-pdf={raw}", page.as_uri()],
-            check=True, capture_output=True,
+            [
+                CHROME,
+                "--headless=new",
+                "--disable-gpu",
+                "--no-pdf-header-footer",
+                "--virtual-time-budget=3000",
+                f"--print-to-pdf={raw}",
+                page.as_uri(),
+            ],
+            check=True,
+            capture_output=True,
         )
         writer = PdfWriter(clone_from=PdfReader(raw))
         for p in writer.pages:
