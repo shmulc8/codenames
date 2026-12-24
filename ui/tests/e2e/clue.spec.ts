@@ -352,6 +352,10 @@ test.describe('backend error handling', () => {
   test.use({ serviceWorkers: 'block' });
 
   test('surfaces the backend message in the canonical toast', async ({ page }) => {
+    // Blocking MSW also disables the map mock. Keep the board's background request local.
+    await page.route('**/api/space', (route) =>
+      route.fulfill({ json: { coords: {}, roles: {}, clue: null, clue_xy: null } }),
+    );
     await page.route('**/api/coach/spymaster', async (route) => {
       await route.fulfill({
         status: 500,
@@ -365,6 +369,8 @@ test.describe('backend error handling', () => {
 
     await expect(page.getByTestId('toast')).toBeVisible();
     await expect(page.getByTestId('toast')).toContainText('בדיקת כשל מהשרת');
-    await expect(page.getByTestId('loading-spinner')).toHaveCount(0);
+    const clueButton = page.getByTestId('btn-get-clue');
+    await expect(clueButton.getByTestId('loading-spinner')).toHaveCount(0);
+    await expect(clueButton).toBeEnabled();
   });
 });

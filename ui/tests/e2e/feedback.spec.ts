@@ -261,7 +261,9 @@ test.describe('instant feedback', () => {
       .toBe(riskyOption.word);
   });
 
-  test('a failed request stays silent and is retried from the queue', async ({ page }) => {
+  test('a failed request shows queued feedback inline and retries without a toast', async ({
+    page,
+  }) => {
     await setupFeedback(page);
     const feedback = feedbackHarness(page);
     await page.clock.install();
@@ -270,7 +272,8 @@ test.describe('instant feedback', () => {
     });
 
     await feedback.getByTestId('btn-like').click();
-    await expect(feedback.getByTestId('feedback-sent')).toBeVisible();
+    await expect(feedback.getByTestId('feedback-queued')).toBeVisible();
+    await expect(feedback.getByTestId('feedback-sent')).toBeHidden();
     await expect(page.getByTestId('toast')).toBeHidden();
     await expect.poll(() => page.evaluate(() => window.__failFeedbackOnce)).toBe(false);
 
